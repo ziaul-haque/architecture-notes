@@ -1,0 +1,47 @@
+# An invented shop, part-way through a strangler fig migration.
+# Only Traefik publishes a port, and only on loopback.
+name: strangler-demo
+
+x-service: &service
+  image: traefik/whoami:v1.11.0
+  user: "65534:65534"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  networks: [apps]
+
+services:
+  traefik:
+    image: traefik:v3.6.25
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:${HTTPS_PORT:-9443}:8443"
+    volumes:
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./dynamic:/etc/traefik/dynamic:ro
+      - ./certs:/certs:ro
+    networks: [edge, apps]
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  legacy:
+    <<: *service
+    environment: { WHOAMI_NAME: legacy, WHOAMI_PORT_NUMBER: "8080" }
+
+  orders:
+    <<: *service
+    environment: { WHOAMI_NAME: orders, WHOAMI_PORT_NUMBER: "8080" }
+
+  catalog:
+    <<: *service
+    environment: { WHOAMI_NAME: catalog, WHOAMI_PORT_NUMBER: "8080" }
+
+networks:
+  edge: {}                    # needed so the port can be published
+  apps: { internal: true }    # no route out to the internet

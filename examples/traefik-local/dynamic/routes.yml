@@ -1,0 +1,47 @@
+# The migration, as routing rules. Highest priority wins.
+http:
+  routers:
+    # Migrated. The regexp stops at a path boundary: PathPrefix(`/orders`)
+    # would also capture /orders-archive, which still lives in the monolith.
+    orders:
+      rule: "Host(`shop.localhost`) && PathRegexp(`^/orders(/|$)`)"
+      priority: 100
+      entryPoints: [websecure]
+      service: orders
+      tls: {}
+
+    # In progress: a small share of requests goes to the new service.
+    catalog:
+      rule: "Host(`shop.localhost`) && PathRegexp(`^/catalog(/|$)`)"
+      priority: 100
+      entryPoints: [websecure]
+      service: catalog-canary
+      tls: {}
+
+    # Everything nobody has moved yet.
+    legacy:
+      rule: "Host(`shop.localhost`)"
+      priority: 1
+      entryPoints: [websecure]
+      service: legacy
+      tls: {}
+
+  services:
+    legacy:
+      loadBalancer:
+        servers: [{ url: "http://legacy:8080" }]
+
+    orders:
+      loadBalancer:
+        servers: [{ url: "http://orders:8080" }]
+        healthCheck: { path: /health, interval: 5s, timeout: 2s }
+
+    catalog:
+      loadBalancer:
+        servers: [{ url: "http://catalog:8080" }]
+
+    catalog-canary:
+      weighted:
+        services:
+          - { name: legacy, weight: 9 }
+          - { name: catalog, weight: 1 }

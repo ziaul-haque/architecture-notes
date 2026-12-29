@@ -1,0 +1,5 @@
+examples/**/certs/*
+!examples/**/certs/.gitkeep
+.sanitize-terms
+.env
+__pycache__/

@@ -1,0 +1,23 @@
+# Opens a reminder with the next backlog topic. It never commits anything.
+# GitHub pauses scheduled workflows after 60 days without repository activity.
+name: Weekly topic
+on:
+  schedule:
+    - cron: "30 3 * * 1"   # Monday 09:00 in India
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Open an issue for the next topic
+        run: bash scripts/next-topic.sh

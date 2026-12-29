@@ -1,0 +1,23 @@
+# Static configuration: read once at start-up.
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
+entryPoints:
+  websecure:
+    address: ":8443"
+  ping:
+    address: ":8082"    # container health check only; not published
+
+ping:
+  entryPoint: ping
+
+api:
+  dashboard: false
+
+providers:
+  file:
+    directory: /etc/traefik/dynamic
+    watch: false        # changes apply on `docker compose restart traefik`
+
+accessLog: {}

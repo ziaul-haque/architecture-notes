@@ -1,0 +1,29 @@
+name: Check notes
+on:
+  push: { branches: [main] }
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/test_check.py
+      - run: python3 scripts/check.py --publish
+
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run: { working-directory: examples/traefik-local }
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./make-cert.sh
+      - run: docker compose up -d --wait
+      - run: python3 smoke.py
+      - if: failure()
+        run: docker compose logs
