@@ -99,8 +99,3 @@ change must be safe to repeat.
 - The system is small enough to rewrite in a few weeks.
 - Nothing can sit in front of it to redirect calls.
 - The goal is cleaner code, not independent releases. Restructure inside the monolith.
-
-## From experience
-
-<!-- TODO(author): the hardest call in a migration you led, what you gave up to make it,
-and what you would do differently. No company, client or system names. -->
